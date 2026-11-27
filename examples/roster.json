@@ -1,0 +1,85 @@
+{
+  "about": "Every folder in the fleet: what it is, its state, and whether it has the kit. Paths are relative to this file. Copy it to roster.json beside fleet.mjs and list your own. These repos are made up.",
+  "fleet": [
+    {
+      "name": "RepoFleet",
+      "path": ".",
+      "github": null,
+      "kind": "repo",
+      "role": "the fleet tool and the source of the kit",
+      "state": "active",
+      "kit": null
+    },
+    {
+      "name": "Bakery",
+      "path": "../Bakery",
+      "github": "you/bakery",
+      "kind": "repo",
+      "role": "a web app for a made-up bakery's orders",
+      "state": "active",
+      "kit": true
+    },
+    {
+      "name": "Bakery-redesign",
+      "path": "../Bakery-redesign",
+      "github": null,
+      "kind": "worktree",
+      "of": "Bakery",
+      "role": "a worktree for the new menu page",
+      "state": "keep",
+      "kit": null,
+      "keepBecause": "the menu redesign is not merged yet"
+    },
+    {
+      "name": "GardenLog",
+      "path": "../GardenLog",
+      "github": "you/gardenlog",
+      "kind": "repo",
+      "role": "a phone app that logs what was planted where",
+      "state": "active",
+      "kit": true,
+      "skip": "data/"
+    },
+    {
+      "name": "gardenlog-site",
+      "path": "../gardenlog-site",
+      "github": "you/gardenlog-site",
+      "kind": "repo",
+      "role": "GardenLog's public web page",
+      "state": "public",
+      "note": "never gets the kit",
+      "kit": null,
+      "public": true
+    },
+    {
+      "name": "OldGame",
+      "path": "../OldGame",
+      "github": "you/oldgame",
+      "kind": "repo",
+      "role": "a game kept as it is",
+      "state": "frozen",
+      "note": "until there's time for it",
+      "kit": null
+    },
+    {
+      "name": "Todo",
+      "path": "../Todo",
+      "github": "you/todo",
+      "kind": "repo",
+      "role": "the owner's own to-do list",
+      "state": "personal",
+      "kit": null
+    },
+    {
+      "name": "GardenLog-build",
+      "path": "../GardenLog-build",
+      "github": null,
+      "kind": "export",
+      "of": "GardenLog",
+      "role": "the phone build's output folder",
+      "state": "disposable",
+      "kit": null,
+      "canGoOnce": "the next build writes it again"
+    }
+  ]
+}
