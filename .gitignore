@@ -1,3 +1,2 @@
-.build-tools/
 # Your real repo list stays on your machine; copy examples/roster.json to start one.
 /roster.json

@@ -7,13 +7,13 @@ ai." Copy mine or pick your own: say "name my fleet" in a session here. Mine are
 | Plain name | My name | Where it came from, in my words |
 |---|---|---|
 | fleet | Starfleet | Star Trek. It was born in one message (2026-10-14): "I think we need something of an assimilation. We have a python dredd, a python historian.. do we need a python Borg or Starfleet Command? Or both. Right now it's a kobyashi maru and I'm James Kirk". The next night: "who would have thought borg and starfleet could get along? seven of nine excluded lol." |
-| kit | orders | Star Trek: Starfleet's standing orders, one set for every repo. The name came with Starfleet's first build; I never wrote down why. |
-| hooks | the bridge | Star Trek. Named in the build, no words of mine on it. |
+| kit | orders | "the bridge and orders do come from star trek - or rather starfleet command structure - it is expected outcome from asking for a starfleet style infrastructure imo. totally intentional." |
+| hooks | the bridge | "the bridge and orders do come from star trek - or rather starfleet command structure - it is expected outcome from asking for a starfleet style infrastructure imo. totally intentional." |
 | push-guard | the Cooler | "homage to patrick swayze's roadhouse" |
 | doc-keeper | the Borg | "assimilate". Resistance is futile. |
 | your repo's own law checker | Dredd | "judge dredd, "i am the law"" |
 | stale-check | the Historian | "the historian keeps file history from going stale, it is counterpart to the librarian that organizes and keeps the files that is counterpart with dredd essentially. their names are more boring but it is better than a default name." |
-| doc-agree | the Librarian | the same three: Historian, Librarian, Dredd |
+| doc-agree | the Librarian | "the librarian is a name of my own invention, nothing inspired it but me.. the end." |
 | the reply line in every prompt | the temper | "the temper is because ai is often frustrating and needs some level of adaptability for the emotional people driving it." Where it started, the same day as Starfleet: "sometimes Claude tends to overwhelm my human capacity to ingest information.. so more importantly than a word limit perhaps a "temper" on how much I'm really asking for and limiting or omitting the obligatory information it has to follow unless completely relevant. I don't want to limit thought capacity of an ai, I do want to limit the amount of feedback to a digestible format." |
 | night mode | night mode | "night mode was spawned from the "Night Agent" series on Netflix. I always started sessions with "you are the night agent, xxx is your mission" and it was fun to see what could be uncovered in sandbox mode." |
 | Live check | On the floor | "works on the floor = glass pass = same thing, its a rea life live verification of your end goals." |

@@ -10,7 +10,9 @@ It has two parts:
 - **The fleet tool** (`fleet.mjs`): one screen for every repo you have, and the way the kit gets from here into each
   repo (a pull request you merge, once a month).
 
-Node 24 and git only. No dependencies, nothing to install from npm. Built and used on Windows first; Linux works too.
+Node 24 and git. No dependencies, nothing to install from npm. The GitHub CLI (`gh`) is optional: `node fleet.mjs sync`
+uses it to open that pull request; without it, sync pushes the branch and prints a link to open the PR yourself. Built
+and run on Windows; written for Linux too, but not tested there.
 
 ## Why it exists
 

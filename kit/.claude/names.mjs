@@ -5,11 +5,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// This machine's own zone, so the clock is the owner's local time; UTC if the system can't name one.
+function localZone() {
+  try {
+    const z = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    new Intl.DateTimeFormat('en-US', { timeZone: z });
+    return z || 'UTC';
+  } catch { return 'UTC'; }
+}
+
 export const DEFAULTS = {
   owner: 'Owner',            // who directs the repo: "Needs Owner", "Reply temper for Owner"
   tag: 'owner',              // the tag on rules in the owner's own quoted words: [owner 2026-01-31]
-  timezone: 'America/Chicago', // the clock the digest, the prompt line and night mode read (an IANA zone)
-  city: '',                  // the label printed with the time; empty: the zone's last part (America/Chicago -> Chicago)
+  timezone: localZone(),     // the clock the digest, the prompt line and night mode read (an IANA zone): this machine's
+  city: '',                  // the label printed with the time; empty: the zone's last part (America/New_York -> New York)
   nightFrom: 23, nightTo: 5, // night mode hours on that clock
   pieces: {
     fleet: 'fleet',              // the fleet tool: one status screen for every repo, the kit's rollout

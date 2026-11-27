@@ -172,7 +172,7 @@ try {
   else {
     ROOT = top;
     if (argv.includes('--falsify')) falsify(json);
-    else if (rev != null && !git('rev-parse', '--verify', '-q', `${rev}^{commit}`).trim()) console.log(json ? JSON.stringify({ rev, findings: [], error: 'unknown revision' }) : `librarian: unknown revision ${rev}; nothing was checked.`);
+    else if (rev != null && !git('rev-parse', '--verify', '-q', `${rev}^{commit}`).trim()) console.log(json ? JSON.stringify({ rev, findings: [], error: 'unknown revision' }) : `${ME}: unknown revision ${rev}; nothing was checked.`);
     else {
       const findings = scan(rev);
       if (json) console.log(JSON.stringify({ rev, seconds: (Date.now() - T0) / 1000, findings })); else report(findings);

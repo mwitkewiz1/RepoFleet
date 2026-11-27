@@ -172,6 +172,13 @@ export function prove() {
         !/\d+ words|at most \d/.test(a) && !b.includes('Reply temper');
       return ok || `got: ${a} || ${b}`;
     });
+    record('no names.json: the digest and prompt line read the machine\'s own zone (TZ set to one this machine isn\'t in)', () => {
+      const z = ['Pacific/Auckland', 'Atlantic/Reykjavik'].find(x => x !== Intl.DateTimeFormat().resolvedOptions().timeZone), city = z.split('/').pop();
+      const e = { ...env, TZ: z, HOUSE_NAMES: path.join(tmp, 'no-names.json') };
+      const d = run('node', [path.join(repo, '.claude', 'house.mjs'), 'start'], repo, { env: e, input: JSON.stringify({ source: 'resume', cwd: repo }) }).out;
+      const p = run('node', [house, 'prompt'], tmp, { env: e, input: JSON.stringify({ prompt: 'fix the scan' }) }).out;
+      return (d.includes(` ${city} · `) && p.startsWith(`${city} `)) || `TZ ${z}: digest ${d} || prompt ${p}`;
+    });
     // The doc-keeper: a clean fixture has no work; one planted target per detector is reported, and the digest says so.
     const keeper = (cwd = repo, ...a) => { const r = run('node', [path.join(repo, '.claude', 'doc-keeper.mjs'), 'detect', '--json', ...a], cwd, { env }); return JSON.parse(r.out || '{}'); };
     record('doc-keeper: the clean fixture has nothing to file (--root from outside)', () => {
@@ -402,7 +409,7 @@ export function prove() {
       W('docs/scale-a.md', scale); W('docs/live-b.md', 'Read when: never.\n\nStill `binScale` 1.15 here.\n'); commit('seed');
       const f = JSON.parse(run('node', ['.claude/doc-agree.mjs', '--falsify', '--json'], repo, { env }).out || '{}');
       const a = run('node', [path.join(repo, '.claude', 'doc-agree.mjs')], tmp, { env }), b = run('node', ['.claude/doc-agree.mjs', '--commit', 'nosuchrev'], repo, { env });
-      return (f.planted && f.passed === 2 && f.of === 2 && a.ok && b.ok) || `falsify ${JSON.stringify(f)}, outside exit ${a.code}, bad rev exit ${b.code}`;
+      return (f.planted && f.passed === 2 && f.of === 2 && a.ok && b.ok && b.out.startsWith(`${DA}: unknown revision`)) || `falsify ${JSON.stringify(f)}, outside exit ${a.code}, bad rev exit ${b.code}: ${b.out}`;
     });
     record('settings ask before the overrule path and deny force-push, a hard reset and a skipped hook, in Bash and PowerShell alike', () => {
       const p = JSON.parse(fs.readFileSync(path.join(kit, 'settings.json'), 'utf8')).permissions ?? {}, miss = [];
