@@ -12,7 +12,7 @@ It has two parts:
 
 Node 24 and git. No dependencies, nothing to install from npm. The GitHub CLI (`gh`) is optional: `node fleet.mjs sync`
 uses it to open that pull request; without it, sync pushes the branch and prints a link to open the PR yourself. Built
-and run on Windows; written for Linux too, but not tested there.
+and run on Windows; the self tests run on Linux and Windows on every push (.github/workflows/checks.yml).
 
 ## Why it exists
 
