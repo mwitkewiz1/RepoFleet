@@ -129,7 +129,8 @@ digest or the house rules on their own.
 | Path | What it is |
 |---|---|
 | `kit/.claude/house.mjs` | the kit's core: start digest, prompt line, pre-commit, push-guard, check, prove |
-| `kit/.claude/laws.mjs` | two of the push-guard's laws (owner words, secrets) |
+| `kit/.claude/laws.mjs` | the push-guard's laws, each one a function house.mjs runs |
+| `kit/.claude/parse.mjs` | the readers house.mjs and laws.mjs share: git, trees, units, the card |
 | `kit/.claude/doc-keeper.mjs` | finds doc growth and names each note's home |
 | `kit/.claude/stale-check.mjs`, `doc-agree.mjs` | the advisory checks at commit |
 | `kit/.claude/names.mjs` | reads `names.json`; the plain defaults |

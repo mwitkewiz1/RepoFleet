@@ -19,7 +19,7 @@ files, oversized code files, weakened tests, untagged owner rulings, private nam
 README lists each law.
 
 Copy:
-- `kit/.claude/house.mjs`, `kit/.claude/laws.mjs`, `kit/.claude/names.mjs`
+- `kit/.claude/house.mjs`, `kit/.claude/laws.mjs`, `kit/.claude/parse.mjs`, `kit/.claude/names.mjs`
 - `kit/.githooks/pre-push`
 
 Then:
@@ -63,7 +63,7 @@ Prove it: commit a file called `notes.md` and push. The push-guard refuses it an
 What you get: each session opens with a short digest of the repo (branch, uncommitted files, blocking findings, the
 board, what waits on you, last commits). Each prompt gets a line with your local time and how to reply.
 
-Copy `kit/.claude/house.mjs`, `kit/.claude/laws.mjs` and `kit/.claude/names.mjs`, then copy the `hooks` block of
+Copy `kit/.claude/house.mjs`, `kit/.claude/laws.mjs`, `kit/.claude/parse.mjs` and `kit/.claude/names.mjs`, then copy the `hooks` block of
 `kit/.claude/settings.json` into your repo's `.claude/settings.json`. Open a new session to see the digest.
 
 The digest reads the board, `wip.md`, if there is one. Its sections are `## Next`, `## Needs <owner>`, `## Live check`
@@ -88,7 +88,7 @@ node .claude/stale-check.mjs
 node .claude/doc-agree.mjs
 ```
 
-Or copy `kit/.githooks/pre-commit` along with `house.mjs` and `laws.mjs`. It runs the card's `- Commit-check:` first
+Or copy `kit/.githooks/pre-commit` along with `house.mjs`, `laws.mjs`, `parse.mjs` and `names.mjs`. It runs the card's `- Commit-check:` first
 (that one can refuse), then both checks.
 
 ## The doc-keeper

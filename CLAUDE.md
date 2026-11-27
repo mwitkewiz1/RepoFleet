@@ -17,7 +17,7 @@ Matthew directs; Claude writes and runs it.
 | File | Read when |
 |---|---|
 | README.md | you need what RepoFleet is and how to install it, as a reader sees it |
-| kit/ | you change the kit: .claude/ (house.mjs, doc-keeper.mjs, prove.mjs, rules/house.md, skills/, settings.json), .githooks/, gitattributes; then copy each changed file into this repo's .claude/ and .githooks/ |
+| kit/ | you change the kit: .claude/ (house.mjs, laws.mjs, parse.mjs, doc-keeper.mjs, prove.mjs, rules/house.md, skills/, settings.json), .githooks/, gitattributes; then copy each changed file into this repo's .claude/ and .githooks/ |
 | fleet.mjs | you run or change the fleet tool; its header lists the modes, fleet-sync.mjs holds sync, fleet-new.mjs new, fleet-bridge.mjs the user-level hooks, fleet-trial.mjs the trial, fleet-prove.mjs the self test |
 | skills/fleet/ | you change /fleet, the fleet check a user copies into their personal skills |
 | .claude/skills/name-your-fleet/ | you change the job that picks a user's own names for the pieces |

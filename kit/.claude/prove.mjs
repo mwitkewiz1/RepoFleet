@@ -73,7 +73,7 @@ export function prove() {
       ['core.autocrlf', 'false'], ['core.hooksPath', '.githooks'], ['push.default', 'simple']]) g('config', k, v);
     g('remote', 'add', 'origin', remote);
     W('.claude/house.mjs', fs.readFileSync(house));
-    for (const f of ['names.mjs', 'doc-keeper.mjs', 'doc-keeper-text.mjs', 'stale-check.mjs', 'doc-agree.mjs', 'laws.mjs']) if (fs.existsSync(path.join(kit, f))) W(`.claude/${f}`, fs.readFileSync(path.join(kit, f)));
+    for (const f of ['names.mjs', 'doc-keeper.mjs', 'doc-keeper-text.mjs', 'stale-check.mjs', 'doc-agree.mjs', 'laws.mjs', 'parse.mjs']) if (fs.existsSync(path.join(kit, f))) W(`.claude/${f}`, fs.readFileSync(path.join(kit, f)));
     for (const [h, fallback] of [['pre-push', HOOK], ['pre-commit', HOOK.replace(' push ', ' commit ')]]) {
       const src = path.join(kitRoot, '.githooks', h);
       W(`.githooks/${h}`, fs.existsSync(src) ? lf(fs.readFileSync(src, 'utf8')) : fallback);
