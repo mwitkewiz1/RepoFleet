@@ -52,7 +52,8 @@ export const clip = (s, n) => (s.length <= n ? s : s.slice(0, Math.max(0, n - 1)
 export const tail = (s, n = 30) => lf(s).trimEnd().split('\n').slice(-n).join('\n');
 export const readText = p => { try { return fs.readFileSync(p, 'utf8'); } catch { return null; } };
 export const samePath = (a, b) => {
-  const n = p => path.resolve(p).replace(/[\\/]+$/, '');
+  // realpath: a short 8.3 name (C:\Users\RUNNER~1) or a symlinked temp dir is the same folder as git's long path.
+  const n = p => { let r = path.resolve(p); try { r = fs.realpathSync.native(r); } catch {} return r.replace(/[\\/]+$/, ''); };
   return process.platform === 'win32' ? n(a).toLowerCase() === n(b).toLowerCase() : n(a) === n(b);
 };
 export const ENV = (() => {
