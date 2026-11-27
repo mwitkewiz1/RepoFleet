@@ -5,14 +5,12 @@ It is shared to help, not to show off: take the whole thing, take one piece, or 
 
 It has two parts:
 
-- **The kit** (`kit/`): the same rules, hooks and checks in every repo. A start digest when a session opens, a pre-commit
-  check, a pre-push guard, a doc-keeper, and a short house rulebook every session reads.
+- **The kit** (`kit/`): the same rules and checks in every repo, so each new session starts knowing them and can't
+  quietly break them.
 - **The fleet tool** (`fleet.mjs`): one screen for every repo you have, and the way the kit gets from here into each
   repo (a pull request you merge, once a month).
 
-Node 24 and git. No dependencies, nothing to install from npm. The GitHub CLI (`gh`) is optional: `node fleet.mjs sync`
-uses it to open that pull request; without it, sync pushes the branch and prints a link to open the PR yourself. Built
-and run on Windows; the self tests run on Linux and Windows on every push (.github/workflows/checks.yml).
+Needs Node 24 and git, nothing else. Built on Windows; tested on Linux and Windows on every push.
 
 The kit has run since 14 October 2026 across nine of my own repos. This repo is where it was cut out to share, so
 its own history only starts in late November 2026.
@@ -50,23 +48,22 @@ at each break. People driving AI get frustrated, and a reply that buries the ans
 **The push-guard checks every push, on your standing authority.** It runs the card's Checks against the commit being
 pushed, in a tree of its own, so it judges what is leaving and not what happens to be in the folder. It refuses:
 
-- a protected line that vanished (B5)
-- a prose file outside the card's named set, so stray notes don't pile up (B3)
-- an area note without `paths:` frontmatter, which would load in every session (B4)
-- two script lines of the same kind in the card (B6)
-- a name from your private-names list in a public repo (B7)
-- a code file pushed past 600 lines, unless the card raises it in your words (B8)
-- a Checks line made narrower, so a session can't weaken the tests to get a push through (B9)
-- a new owner-tagged line without the owner's words (B10)
-- a signing key, certificate or env file (B11)
+- a protected line that vanished
+- a prose file outside the card's named set, so stray notes don't pile up
+- an area note without `paths:` frontmatter, which would load in every session
+- two script lines of the same kind in the card
+- a name from your private-names list in a public repo
+- a code file pushed past 600 lines, unless the card raises it in your words
+- a Checks line made narrower, so a session can't weaken the tests to get a push through
+- a new owner-tagged line without the owner's words
+- a signing key, certificate or env file
 
 Each refusal says how to fix it. Only your own explicit words skip it, for one push. The kit's settings deny
 `--no-verify`, force pushes and `reset --hard`.
 
 **Bring your own law checker.** The kit's laws are general. A repo with laws of its own runs its own checker through
 the card's `- Checks:` line at push and `- Commit-check:` at commit, and the push-guard never lets those lines get
-weaker. Mine is Dredd, which checks one app's own law. Several of the push-guard's laws, and both checks at commit,
-started as lessons from it.
+weaker.
 
 **Advisory checks at commit.** The stale-check names doc lines that a code change just made false. The doc-agree check
 names docs that still say the old value when one doc changes it. Both only warn, and each warning says what to do.
@@ -75,9 +72,8 @@ names docs that still say the old value when one doc changes it. Both only warn,
 start digest shows growth, a separate job moves each note to its home and keeps every fact.
 
 **One kit, rolled out once a month.** The kit changes in one place (`kit/` here). On the 1st, `node fleet.mjs sync
-<repo>` opens a pull request in each repo, and you merge it. Before the 1st, a pre-release goes to one repo at a time as a
-beta, on your word. A bug between rollouts goes out as a hotfix only when you sign it off. Nothing is pushed to any
-repo's main.
+<repo>` opens a pull request in each repo, and you merge it; nothing is pushed to any repo's main. Betas and hotfixes go
+out only on your word.
 
 **Sign-off is a real-world check.** The board has a section for work waiting on you to try it for real. Only you saying
 it works counts as done. The self tests prove the code; only you can prove it does what you wanted.
@@ -116,6 +112,9 @@ as ideas.
      "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"C:/Dev/RepoFleet/fleet.mjs\" prompt", "timeout": 30 }] }]
    }
    ```
+
+`node fleet.mjs sync` opens its pull request with the GitHub CLI (`gh`) if you have it; without it, sync pushes the
+branch and prints a link to open the PR yourself.
 
 A brand-new repo gets the kit at birth: `node fleet.mjs new <Name> --role "what it is"`. An existing repo's first install
 is its own job, with your rulings first: look at what `node fleet.mjs diff <repo>` would change, decide what its card
