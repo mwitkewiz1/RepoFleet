@@ -24,3 +24,4 @@ Matthew directs; Claude writes and runs it.
 | examples/ | you change the sample card, the sample roster or a names set |
 | docs/adopt-one-piece.md | a reader wants one piece of the kit without the fleet |
 | docs/where-my-names-came-from.md | you change the names page |
+| docs/security.md | you change how a security hole is reported (GitHub reads it as the repo's security policy) |

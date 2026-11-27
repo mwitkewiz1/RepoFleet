@@ -14,6 +14,9 @@ Node 24 and git. No dependencies, nothing to install from npm. The GitHub CLI (`
 uses it to open that pull request; without it, sync pushes the branch and prints a link to open the PR yourself. Built
 and run on Windows; the self tests run on Linux and Windows on every push (.github/workflows/checks.yml).
 
+The kit has run since 14 October 2026 across nine of my own repos. This repo is where it was cut out to share, so
+its own history only starts in late November 2026.
+
 ## Why it exists
 
 AI sessions forget. Each new session starts cold, and the notes it leaves behind pile up, drift and contradict each
