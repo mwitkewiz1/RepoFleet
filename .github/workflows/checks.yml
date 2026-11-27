@@ -1,0 +1,31 @@
+# The card's Checks on Linux and Windows, on every push and pull request.
+name: Checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: git identity and default branch
+        run: |
+          git config --global user.name "fleet ci"
+          git config --global user.email "ci@example.invalid"
+          git config --global init.defaultBranch main
+      - name: fleet prove
+        run: node fleet.mjs prove
+      - name: house prove
+        run: node kit/.claude/house.mjs prove
