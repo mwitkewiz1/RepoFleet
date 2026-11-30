@@ -1,8 +1,8 @@
 // fleet-sync.mjs: node fleet.mjs sync <repo> [--dry-run] [--hotfix] [--beta]. Brings the source's kit to one repo as a new
 // branch house-<ver> from origin/<default branch>, in a worktree beside the checkout; runs the repo's Checks and house
 // check; commits with a Why: line; pushes through the push-guard; opens a pull request the owner merges; removes the
-// worktree (the branch stays). It never pushes a default branch. --dry-run works in a temp clone and stops before the
-// commit. It refuses frozen, public, personal and kit-less repos (a first install is a migration job), and refuses while
+// worktree (the branch stays). It never pushes a default branch. --dry-run works in a temp clone beside the checkout and
+// stops before the commit. It refuses frozen, public, personal and kit-less repos (a first install is a migration job), and refuses while
 // the source's own house prove fails. A real sync runs only on the 1st (the owner's clock), the monthly rollout;
 // --hotfix is the off-cycle path, only on the owner's sign-off in words. A pre-release (house v6-rc1) goes only by
 // --beta, any day, one repo at a time on the owner's word; --beta sends nothing else. FLEET_TODAY (YYYY-MM-DD) stands in for today in the self test.
@@ -61,9 +61,11 @@ export async function sync(roster, name, { dryRun = false, hotfix = false, beta 
 
   let dir, tmp = null;
   if (dryRun) {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fleet-sync-'));
-    dir = path.join(tmp, path.basename(e.path));
-    for (const [args, cwd] of [[['clone', '--quiet', '--shared', '--no-checkout', e.path, dir], tmp],
+    // Beside the checkout, as the push-guard's tree is, so a Checks line that reads a sibling repo (../<name>) finds it;
+    // dotted, so status passes over it; the temp folder only if that folder takes no writes.
+    try { tmp = fs.mkdtempSync(path.join(path.dirname(e.path), `.sync-${path.basename(e.path)}-`)); } catch { tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fleet-sync-')); }
+    dir = tmp;
+    for (const [args, cwd] of [[['clone', '--quiet', '--shared', '--no-checkout', e.path, dir], path.dirname(tmp)],
       // All of origin as the repo last fetched it, never its local branches: a Checks line that reads origin/<branch>
       // (a repo's own law checker may read a gate branch) saw a stale local branch and failed the dry run falsely.
       [['fetch', '--quiet', '--no-tags', e.path, '+refs/remotes/origin/*:refs/remotes/origin/*'], dir], [['checkout', '-q', '--no-track', '-b', branch, base], dir]]) {

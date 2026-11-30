@@ -61,7 +61,7 @@ Think as much as the job needs; only the report is tempered.
 
 ## Who decides
 - You: structure only agents read. Do it; tell the owner in one line.
-- The owner: rules and rulings; the 600-line limit on code files (raising it takes a card line `- Owner raised: <file> to <n> [<tag> date]`); dropping their items; folders; sign-off. The live check, in their words, is the only sign-off: they tried it for real and it works.
+- The owner: rules and rulings; the 600-line limit on code files (a raise is their tagged card rule, `- Owner raised: <file> to <n>` or prose); dropping their items; folders; sign-off. The live check, in their words, is the only sign-off: they tried it for real and it works.
 
 ## Working with the owner
 - Verify before you claim: read the source, fetch before counting. One sample is not a fact. Quote their exact words.

@@ -27,7 +27,9 @@ export function prove() {
   const remote = path.join(tmp, 'remote.git'), repo = path.join(tmp, 'clone'), env = { ...process.env };
   for (const k of Object.keys(env)) if (/^GIT_(DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|COMMON_DIR|PREFIX)$/.test(k)) delete env[k];
   const at = process.argv.indexOf('--names'), NF = at > 0 ? path.resolve(process.argv[at + 1] ?? '') : process.env.PROVE_NAMES ? path.resolve(process.env.PROVE_NAMES) : null;
-  if (NF) env.HOUSE_NAMES = NF; else delete env.HOUSE_NAMES;
+  // Every child reads the names this run prints: with no --names, a names file that isn't there, so the plain defaults,
+  // even for the kit's own house.mjs in a repo with its own .claude/names.json (the copy-tree prove).
+  env.HOUSE_NAMES = NF ?? path.join(tmp, 'no-names.json');
   const N = names(tmp, NF ?? path.join(tmp, 'no-names.json')), bare = s => s.replace(/^the\s+/i, '');
   const PG = N.pieces.pushGuard, ME = bare(N.pieces.docKeeper), me = ME.toLowerCase(), LC = N.pieces.liveCheck;
   const SC = bare(N.pieces.staleCheck).toLowerCase(), DA = bare(N.pieces.docAgree).toLowerCase(), OVR = 'explicit words overrule this check';
@@ -73,7 +75,7 @@ export function prove() {
       ['core.autocrlf', 'false'], ['core.hooksPath', '.githooks'], ['push.default', 'simple']]) g('config', k, v);
     g('remote', 'add', 'origin', remote);
     W('.claude/house.mjs', fs.readFileSync(house));
-    for (const f of ['names.mjs', 'doc-keeper.mjs', 'doc-keeper-text.mjs', 'stale-check.mjs', 'doc-agree.mjs', 'laws.mjs', 'parse.mjs']) if (fs.existsSync(path.join(kit, f))) W(`.claude/${f}`, fs.readFileSync(path.join(kit, f)));
+    for (const f of ['names.mjs', 'doc-keeper.mjs', 'doc-keeper-text.mjs', 'stale-check.mjs', 'doc-agree.mjs', 'laws.mjs', 'parse.mjs', 'compact.mjs']) if (fs.existsSync(path.join(kit, f))) W(`.claude/${f}`, fs.readFileSync(path.join(kit, f)));
     for (const [h, fallback] of [['pre-push', HOOK], ['pre-commit', HOOK.replace(' push ', ' commit ')]]) {
       const src = path.join(kitRoot, '.githooks', h);
       W(`.githooks/${h}`, fs.existsSync(src) ? lf(fs.readFileSync(src, 'utf8')) : fallback);
@@ -287,20 +289,31 @@ export function prove() {
       const r = keeper(tmp, '--root', plain);
       return (r.since === null && r.byKind?.growth === 0) || `since ${JSON.stringify(r.since)}, growth ${r.byKind?.growth}`;
     });
-    record('doc-keeper ruling: with no decisions file, rulings in prose are one question, answered by any Decisions heading', () => {
-      const plain = path.join(tmp, 'no-rows');
+    record('doc-keeper ruling: with no decisions file, rulings in prose are one question, answered by a card "- Rulings:" line or any Decisions heading', () => {
+      const plain = path.join(tmp, 'no-rows'), said = `# Plain\n\n${N.owner} said "paint the floor lines yellow" after the walk.\n`;
       run('git', ['init', '-q', '--initial-branch=main', plain], tmp, { env });
-      fs.writeFileSync(path.join(plain, 'CLAUDE.md'), `# Plain\n\n${N.owner} said "paint the floor lines yellow" after the walk.\n`);
+      fs.writeFileSync(path.join(plain, 'CLAUDE.md'), said);
       const asked = () => (keeper(tmp, '--root', plain).findings || []).some(x => /rulings sit in prose/.test(x.text));
       const before = asked();
+      fs.appendFileSync(path.join(plain, 'CLAUDE.md'), '\n## Rules\n- Rulings: CLAUDE.md, the tagged lines\n');
+      const carded = asked();
+      fs.writeFileSync(path.join(plain, 'CLAUDE.md'), said);
       fs.mkdirSync(path.join(plain, 'docs')); fs.writeFileSync(path.join(plain, 'docs', 'design.md'), 'Read when: never.\n\n## Locked Design Decisions\n- Bins stay blue.\n');
       const after = asked();
-      return (before && !after) || `asked with no heading: ${before}; asked with "## Locked Design Decisions": ${after}`;
+      return (before && !carded && !after) || `asked with no heading: ${before}; asked with "- Rulings:": ${carded}; asked with "## Locked Design Decisions": ${after}`;
     });
     record('digest names the doc-keeper when it has work', () => {
       targets[0][2]();
       const r = run('node', [path.join(repo, '.claude', 'house.mjs'), 'start'], repo, { env, input: JSON.stringify({ source: 'resume', cwd: repo }) });
       return new RegExp(`^${esc(N.cap(ME))}: \\d+ notes? to file \\(say "${esc(me)}"\\)\\.$`, 'm').test(r.out) || `no ${ME} line in: ${r.out}`;
+    });
+    record('R3 an app version on the board is flagged; a kit version, a branch or a file name is not', () => {
+      const b0 = R('wip.md'), chk = extra => {
+        W('wip.md', b0 + `- **Version note** [2026-11-29] → app/sw.js\n  ${extra}\n`);
+        const o = run('node', ['.claude/house.mjs', 'check'], repo, { env }).out; W('wip.md', b0); return o.includes('an app-version line');
+      };
+      const app = chk('The phones run demo-v2 now.'), kit = chk('On kit/house-v2, then house-v3; see _archive/2026-11-wip-v2-item.md.');
+      return (app && !kit) || `app version flagged: ${app}; kit names flagged: ${kit}`;
     });
     record('a board in its own shape ("- Board: sections"): check and the doc-keeper leave it be, the digest lists its headings; without the line both flag it', () => {
       W('wip.md', '# wip.md — the AI work board\n\n**Updated 2026-11-05.**\n\n## 📱 NEEDS GLASS — build 9\n- ✅ **Bin label passed**\n\n## 🅿 PARKED\n| 1 | the ~~blue~~ green bin | → docs/decisions.md |\n');
@@ -418,6 +431,21 @@ export function prove() {
       for (const k of ['deny', 'ask']) for (const w of (p[k] ?? []).filter(x => x.startsWith('Bash('))) if (!p[k].includes(w.replace(/^Bash\(/, 'PowerShell('))) miss.push(`${k} has no PowerShell twin of ${w}`);
       return !miss.length || `settings.json lacks ${miss.join(', ')}`;
     });
+    record('compact saves a never-committed bookmark, skipping earlier compaction summaries, and the compact start prints it', () => {
+      const tr = path.join(tmp, 'compact.jsonl'), line = (type, content, x = {}) => JSON.stringify({ type, message: { role: type, content }, ...x });
+      fs.writeFileSync(tr, [line('user', 'paint the bins blue'), line('user', [{ type: 'tool_result', content: 'noise' }]),
+        line('user', 'This session is being continued', { isCompactSummary: true }),
+        line('user', 'side ask', { isSidechain: true }), line('assistant', [{ type: 'text', text: 'Bins are blue now.' }])].join('\n') + '\n');
+      const h = (m, o) => run('node', [path.join(repo, '.claude', 'house.mjs'), m], repo, { env, input: JSON.stringify({ cwd: repo, ...o }) });
+      const c = h('compact', { session_id: 'prove-1', transcript_path: tr, trigger: 'manual' });
+      const s = h('start', { session_id: 'prove-1', source: 'compact' }).out, other = h('start', { session_id: 'prove-2', source: 'compact' }).out;
+      const clean = !run('git', ['status', '--porcelain'], repo, { env }).out.includes('compact');
+      const ok = c.code === 0 && /^House kit, for this summary/.test(c.out) && c.out.includes(`${N.owner}'s exact words`) && s.includes('- paint the bins blue') &&
+        s.includes('Bins are blue now.') && s.includes(`## ${N.owner}'s last prompts`) && !s.includes('side ask') && !s.includes('noise') && !s.includes('being continued') &&
+        other.includes('No bookmark') && clean;
+      fs.rmSync(path.join(repo, '.claude', 'compact'), { recursive: true, force: true });
+      return ok || `compact exit ${c.code}: ${c.out} start: ${s} other: ${other} untracked clean: ${clean}`;
+    });
     // Last, since a push that passes becomes every later case's base.
     push('a 40,000-byte doc in docs/ pushes fine', () => W('docs/big-topic.md', 'Read when: never; self test.\n' + pad('Filler line about demo shelves', 40000)), true);
     push('B7 a private name in a private repo passes', () => W('src/about.js', '// Acme Widgets\n'), true);
@@ -469,6 +497,19 @@ export function prove() {
         !folder.includes('tools/feed.py') && folder.includes('src/other.js: 700 lines') &&
         capped.includes('tools/feed.py: 900 lines, over 800') && bare.includes('tools/feed.py: 900 lines, over 600');
       return ok || `open: ${open} | capped: ${capped} | bare: ${bare}`;
+    });
+    record('B8 a tagged card rule saying "no 600-line limit" lifts its folders as written; untagged it lifts nothing', () => {
+      const py = n => Array.from({ length: n }, (_, i) => `x${i} = ${i}`).join('\n') + '\n', card0 = R('CLAUDE.md');
+      const check = rule => {
+        W('lab/core.py', py(765)); W('src/other.js', code(700)); W('CLAUDE.md', card0.replace('- Named:', `- ${rule}\n- Named:`));
+        g('add', '-A'); const c = run('node', [path.join(repo, '.claude', 'house.mjs'), 'check'], repo, { env }); g('reset', '-q', '--hard', 'HEAD');
+        return c.out + c.err;
+      };
+      const rule = 'Code files in `lab/` and `tools/` have no 600-line limit (owner raised).';
+      const confirmed = check(`${rule} [confirmed 2026-11-01]`), owner = check(`${rule} [${N.tag} 2026-11-01]`), bare = check(rule);
+      const ok = !confirmed.includes('lab/core.py') && confirmed.includes('src/other.js: 700 lines') && !owner.includes('lab/core.py') &&
+        bare.includes('lab/core.py: 765 lines, over 600');
+      return ok || `confirmed: ${confirmed} | ${N.tag}: ${owner} | untagged: ${bare}`;
     });
     // Checks judge the pushed commit. Passing pushes here go to a new branch, so main, the base of every later case, stays put.
     const baseChecks = /^- Checks: (.*)$/m.exec(CARD)[1], setChecks = line => W('CLAUDE.md', R('CLAUDE.md').replace(`- Checks: ${baseChecks}`, line == null ? '' : `- Checks: ${line}`));
