@@ -5,7 +5,7 @@
 //       and R4 uncovered code too, which never block.
 //   B5 protected line       lost(): a protected unit at base still exists, whitespace-normalized, somewhere at local.
 //   B7 private names        privateNames(), privateHits(): a public repo never takes a name from ~/.claude/private-names.txt.
-//   B8 line limit           overLimit(), exemptions(): the owner's 600-line limit on code files.
+//   B8 line limit           overLimit(), exemptions(): the owner's 600-line limit on code files; limits() and caps() read its raises.
 // B10 and B11 judge only what this push adds, so a repo's old lines never trip them:
 //   B10 owner tag, owner words  a new unit tagged [<tag> date] (the owner's tag from names.json) in the card, a rules
 //       file or decisions carries the owner's quoted words, in the unit itself or in the message of a pushed commit that
@@ -132,27 +132,31 @@ export function privateHits(local, base, names) {
 
 // B8: the owner's 600-line limit on code files (house.md, Who decides). A push is refused only when it makes it worse: a code
 // file crosses its limit, or one already past it grows. Files already over are reported until split. The card's
-// "Skip:" folders and files and vendored code have none; "- Owner raised: <file> to <n> [<tag> date]", in the owner's
-// words, raises one, and with no such tag raises nothing. A type, "*.py", or a folder, "lab/", raises every file in it: to <n>,
-// or with no number, no limit. Every exemption prints in the digest and at each push: an invisible exemption is
-// indistinguishable from a hole.
+// "Skip:" folders and files and vendored code have none. "- Owner raised: <file> to <n>" raises one file; a type, "*.py",
+// or a folder, "lab/", raises every file in it: to <n>, or with no number, no limit. A card rule that says so in words
+// raises too: "Code files in `lab/` and `tools/` have no 600-line limit (owner raised). [confirmed 2026-11-01]". Either
+// counts only with the owner's tag, [<tag> date] or [confirmed date]: a tagged line in the card is the owner's ruling, so
+// the kit reads it as written and never asks for it again; untagged, it raises nothing. Every exemption prints in the
+// digest and at each push: an invisible exemption is indistinguishable from a hole.
 const VENDOR = /(?:^|\/)(?:node_modules|vendor|third_?party|packages|library)\/|\.min\.js$/i;
+const OWNER_TAG = new RegExp(`\\[(?:${escN(N.tag)}|confirmed) \\d{4}-\\d{2}-\\d{2}\\b`);
 const lineCount = s => (s ? lf(s).replace(/\n$/, '').split('\n').length : 0);
-function limits(cardText) {
+export function limits(cardText) {
   const t = lf(cardText ?? ''), skip = [], raised = new Map();
   for (const m of t.matchAll(/^\s*(?:[-*]\s+)?Skip:\s*(.+)$/gim)) skip.push(...m[1].replace(/\[[^\]]*\]/g, '').split(/[\s,]+/).map(w => w.replace(/[`'"]/g, '')).filter(Boolean));
-  for (const m of t.matchAll(/^\s*-\s+Owner raised:\s*(.+)$/gim)) {
-    if (!new RegExp(`\\[${escN(N.tag)} \\d{4}-\\d{2}-\\d{2}\\]`).test(m[1])) continue;
-    const words = m[1].replace(/\[[^\]]*\]/g, '');
+  for (const [, tag, rest] of t.matchAll(/^\s*-\s+(Owner raised:)?\s*(.+)$/gim)) {
+    if (!OWNER_TAG.test(rest)) continue;
+    const words = rest.replace(/\[[^\]]*\]/g, '');
+    if (!tag) { if (new RegExp(`\\bno ${LIMIT}-line limit\\b`, 'i').test(words)) for (const [, f] of words.matchAll(/`(\*\.\w+|[\w.-][\w./-]*\/|[^\s`]+\.\w+)`/g)) raised.set(f, Infinity); continue; }
     for (const [, f, n] of words.matchAll(/`?([^\s`,;]+)`? to (\d+)/g)) raised.set(f, +n);
     for (const [, f] of words.matchAll(/(?:^|[\s,;])`?(\*\.\w+|[\w.-][\w./-]*\/)(?![\w/])(?!`?\s+to\s+\d)/g)) raised.set(f, Infinity);
   }
   return { skip, raised };
 }
-function caps(cardText) {
+export function caps(cardText, limit = LIMIT) {
   const { skip, raised } = limits(cardText);
   const byType = f => [...raised].find(([k]) => (k.endsWith('/') ? f.startsWith(k) : k.startsWith('*.') && f.toLowerCase().endsWith(k.slice(1).toLowerCase())))?.[1];
-  return f => (VENDOR.test(f) || skip.some(w => (w.endsWith('/') ? f.startsWith(w) : f === w)) ? Infinity : raised.get(f) ?? byType(f) ?? LIMIT);
+  return f => (VENDOR.test(f) || skip.some(w => (w.endsWith('/') ? f.startsWith(w) : f === w)) ? Infinity : raised.get(f) ?? byType(f) ?? limit);
 }
 export function exemptions(cardText) {
   const { skip, raised } = limits(cardText), named = card(cardText).named, out = [];
@@ -162,7 +166,7 @@ export function exemptions(cardText) {
   return out.length ? out.join(' · ') : '';
 }
 export function overLimit(local, base) {
-  const cap = caps(local.read('CLAUDE.md')), out = [];
+  const cap = caps(local.read('CLAUDE.md'), LIMIT), out = [];
   for (const f of local.files.filter(f => CODE.test(f))) {
     const n = lineCount(local.read(f)), max = cap(f), was = base ? lineCount(base.read(f)) : n;
     if (n <= max) continue;
@@ -201,7 +205,7 @@ function reportedLaws(t, root, c, rules, add) {
     const oddOpen = items(s.get('Open')).find(u => !/^- \*\*.+?\*\* \[\d{4}-\d{2}-\d{2}\] → \S/.test(u.text));
     if (oddOpen) bad.push(['wip.md', `Open item off shape: "${clip(oddOpen.text, 50)}"`, 'shape: - **title** [date] → home']);
     // Done marks on the board are the doc-keeper's (board notes); these two are computed facts written by hand.
-    const marks = [[/^\W*(?:last )?updated\b.{0,12}\d/i, 'an "Updated <date>" line'], [/\bapp (?:version )?v?\d+\b|\b[a-z]+-v\d+\b/i, 'an app-version line']];
+    const marks = [[/^\W*(?:last )?updated\b.{0,12}\d/i, 'an "Updated <date>" line'], [/\bapp (?:version )?v?\d+\b|(?<![\w/.-])(?!house-v)[a-z]+-v\d+\b(?![\w.-])/i, 'an app-version line']];
     for (const [re, what] of marks) {
       const i = lf(bt).split('\n').findIndex(l => re.test(l));
       if (i >= 0) bad.push(['wip.md', `${what} at line ${i + 1}`, 'delete it; the digest computes the date and the version']);

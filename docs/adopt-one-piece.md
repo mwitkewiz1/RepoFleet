@@ -64,7 +64,8 @@ What you get: each session opens with a short digest of the repo (branch, uncomm
 board, what waits on you, last commits). Each prompt gets a line with your local time and how to reply.
 
 Copy `kit/.claude/house.mjs`, `kit/.claude/laws.mjs`, `kit/.claude/parse.mjs` and `kit/.claude/names.mjs`, then copy the `hooks` block of
-`kit/.claude/settings.json` into your repo's `.claude/settings.json`. Open a new session to see the digest.
+`kit/.claude/settings.json` into your repo's `.claude/settings.json`. Open a new session to see the digest. Copy
+`kit/.claude/compact.mjs` too for the bookmark before compaction (the `PreCompact` hook); without it that hook does nothing.
 
 The digest reads the board, `wip.md`, if there is one. Its sections are `## Next`, `## Needs <owner>`, `## Live check`
 and `## Open` (or your own names for them).

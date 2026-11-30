@@ -276,11 +276,11 @@ export async function prove(namesFile) {
     });
     const remoteHas = ref => gq(tmp, '--git-dir', R('Ship'), 'rev-parse', '--verify', '-q', ref).ok;
     const shipHead = g(ship, 'rev-parse', 'HEAD'), remoteMain = g(tmp, '--git-dir', R('Ship'), 'rev-parse', 'main');
-    record('sync --dry-run stops before the commit: a diff stat, no branch, no worktree', () => {
+    record('sync --dry-run stops before the commit: a diff stat, no branch, no worktree, no clone left beside the checkout', () => {
       const r = sf(['sync', 'Ship', '--dry-run']);
-      const left = gq(ship, 'branch', '--list', 'house-*').out.trim();
+      const left = gq(ship, 'branch', '--list', 'house-*').out.trim(), clone = fs.readdirSync(path.dirname(ship)).filter(n => n.startsWith('.sync-'));
       return (ok(r) && /\d+ files? changed/.test(r.out) && r.out.includes('mode 100755') && !left && !remoteHas(`refs/heads/${branch}`) &&
-        !fs.existsSync(P(`Ship-house-${ver}`))) || `exit ${r.code}, branch "${left}": ${r.out}${r.err}`;
+        !fs.existsSync(P(`Ship-house-${ver}`)) && !clone.length) || `exit ${r.code}, branch "${left}", left ${clone.join(', ')}: ${r.out}${r.err}`;
     });
     record('sync waits for the 1st: off-cycle it refuses, makes no branch, and names --hotfix', () => {
       const r = run(process.execPath, [tool, 'sync', 'Ship', '--roster', rosterFile], tmp, { env: { ...env, FLEET_TODAY: '2026-11-17' } });

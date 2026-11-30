@@ -459,8 +459,9 @@ export function detect(root, o = {}) {
     if (role(f) === 'board' && !ownBoard) step(() => board(root, f, L, add));
   }
   // A Decisions section somewhere ("## Decisions", "## Locked Design Decisions") is a home the repo chose, as split()
-  // reads it: that question is answered.
-  if (prose.length && !docs.some(([, L]) => L.some(l => l.head > 1 && /\bdecisions?\b/i.test(l.t)))) {
+  // reads it, and so is a card line "- Rulings: <home>", once the owner has said where they live: that question is answered.
+  const homed = docs.some(([f, L]) => L.some(l => (l.head > 1 && /\bdecisions?\b/i.test(l.t)) || (role(f) === 'card' && /^\s*-\s+Rulings:\s*\S/i.test(l.t))));
+  if (prose.length && !homed) {
     const card = docs.find(([f]) => role(f) === 'card')?.[0] ?? docs[0][0];
     add('ruling', card, 0, `${prose.length} rulings sit in prose across ${new Set(prose.map(p => p[0])).size} docs, and no decisions file holds them`,
       `ask ${N.owner} once where rulings live; never create a .md ${N.owner} did not name`);

@@ -53,7 +53,7 @@ pushed, in a tree of its own, so it judges what is leaving and not what happens 
 - an area note without `paths:` frontmatter, which would load in every session
 - two script lines of the same kind in the card
 - a name from your private-names list in a public repo
-- a code file pushed past 600 lines, unless the card raises it in your words
+- a code file pushed past 600 lines, unless a card rule tagged as yours raises it
 - a Checks line made narrower, so a session can't weaken the tests to get a push through
 - a new owner-tagged line without the owner's words
 - a signing key, certificate or env file
@@ -74,6 +74,10 @@ start digest shows growth, a separate job moves each note to its home and keeps 
 **One kit, rolled out once a month.** The kit changes in one place (`kit/` here). On the 1st, `node fleet.mjs sync
 <repo>` opens a pull request in each repo, and you merge it; nothing is pushed to any repo's main. Betas and hotfixes go
 out only on your word.
+
+**A bookmark before compaction.** When a long session compacts, a hook tells the summary what to keep (the job, its
+next step, your rulings in your own words, open questions) and saves a bookmark of the branch, the uncommitted files
+and your last prompts. The session reads it straight after; it is never committed.
 
 **Sign-off is a real-world check.** The board has a section for work waiting on you to try it for real. Only you saying
 it works counts as done. The self tests prove the code; only you can prove it does what you wanted.
@@ -131,6 +135,7 @@ digest or the house rules on their own.
 | `kit/.claude/laws.mjs` | the push-guard's laws, each one a function house.mjs runs |
 | `kit/.claude/parse.mjs` | the readers house.mjs and laws.mjs share: git, trees, units, the card |
 | `kit/.claude/doc-keeper.mjs` | finds doc growth and names each note's home |
+| `kit/.claude/compact.mjs` | the bookmark before compaction, saved by house.mjs compact |
 | `kit/.claude/stale-check.mjs`, `doc-agree.mjs` | the advisory checks at commit |
 | `kit/.claude/names.mjs` | reads `names.json`; the plain defaults |
 | `kit/.claude/rules/house.md` | the house rules every session reads |

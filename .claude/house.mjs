@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// .claude/house.mjs: the kit's core. Modes: start | prompt | commit (the pre-commit check) | push (the push-guard, git pre-push) | check | prove (the self test: .claude/prove.mjs).
+// .claude/house.mjs: the kit's core. Modes: start | prompt | compact (PreCompact: saves the job's bookmark, .claude/compact.mjs) | commit (the pre-commit check) | push (the push-guard, git pre-push) | check | prove (the self test: .claude/prove.mjs).
 // Node 24, no dependencies, Windows and Linux. Text is read CRLF->LF. No prose size blocks anything: growth is the
 // doc-keeper's work (.claude/doc-keeper.mjs, its own job); the digest only says when it has some. Every name it prints
 // comes from .claude/names.json (names.mjs). The readers (git, trees, units, the card) are in parse.mjs and every law in
@@ -13,11 +13,11 @@ import { exemptions, laws, lost, overLimit, ownerWords, privateHits, privateName
 import { clock, isNight, nameLine, names } from './names.mjs';
 import { BOARD, card, clip, commitTree, git, items, lf, norm, own, ownBoard, plural, run, sections, show, workTree } from './parse.mjs';
 
-const KIT = 'house v1';
+const KIT = 'house v2';
 const N = names(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')), PG = N.pieces.pushGuard;
 const bare = s => s.replace(/^the\s+/i, ''), DK = bare(N.pieces.docKeeper);
 const DIGEST = 3000, NEXT = 1500, METER = 300000; // the digest's own output caps and the context meter; never rules
-const MODES = { start, prompt, commit, push: gate, check, prove };
+const MODES = { start, prompt, compact, commit, push: gate, check, prove };
 const COMMIT_MS = 2 * 60 * 1000; // a Commit-check is a fast guard; a slow one is unverified here, and the push-guard still runs at push
 // Only the owner's explicit words overrule this check, for that one push or commit.
 // A refusal states that rule and never how to skip it: what prints in front of an agent at the moment it is blocked is a way round.
@@ -62,7 +62,7 @@ async function start() {
     if (source === 'startup') try { pull(root, dirs, linked, notes); } catch (e) { notes.push(`pull: ${e.message}`); }
     // After the pull, so the session whose pull first brings .githooks/ turns the push-guard on.
     try { hooksPath(root, dirs, linked, notes); } catch (e) { notes.push(`hooksPath: ${e.message}`); }
-    process.stdout.write(digest(root, notes, await keeperWork(root)) + '\n');
+    process.stdout.write(digest(root, notes, await keeperWork(root)) + '\n' + (source === 'compact' ? await bookmark(root, inp.session_id) : ''));
   } catch (e) {
     process.stdout.write(`house: digest failed: ${e.message}\n`);
   }
@@ -74,6 +74,10 @@ async function keeperWork(root) {
     const r = (await import(new URL('./doc-keeper.mjs', import.meta.url))).detect(root);
     return r.errors?.length ? `${plural(r.count, 'note')} to assimilate; a detector failed (${clip(r.errors[0], 100)})` : r.count;
   } catch (e) { return e?.code === 'ERR_MODULE_NOT_FOUND' ? 0 : `detect failed (${clip(norm(e?.message ?? e), 100)})`; }
+}
+// The bookmark the PreCompact hook saved, under the compact start's digest. Fail soft: no compact.mjs prints nothing.
+async function bookmark(root, id) {
+  try { return (await import(new URL('./compact.mjs', import.meta.url))).bookmark(root, id); } catch { return ''; }
 }
 function hooksPath(root, dirs, linked, notes) {
   if (!fs.existsSync(path.join(root, '.githooks'))) return;
@@ -326,15 +330,16 @@ function check() {
   process.exitCode = nb ? 1 : 0;
 }
 
-// ---------- prove: the seen-to-fail self test lives in its own file ----------
+// ---------- prove and compact: the self test (prove.mjs) and the PreCompact bookmark (compact.mjs) live in their own files ----------
 async function prove() { (await import(new URL('./prove.mjs', import.meta.url))).prove(); }
+async function compact() { process.stdout.write((await import(new URL('./compact.mjs', import.meta.url))).save(await hookInput())); process.exitCode = 0; }
 
 // ---------- main ----------
 const mode = process.argv[2];
-if (!MODES[mode]) { console.error('usage: node .claude/house.mjs start|prompt|commit|push|check|prove'); process.exitCode = 2; }
+if (!MODES[mode]) { console.error('usage: node .claude/house.mjs start|prompt|compact|commit|push|check|prove'); process.exitCode = 2; }
 else {
   try { await MODES[mode](); } catch (e) {
-    if (mode === 'start' || mode === 'prompt') { process.stdout.write(`house: ${mode} error: ${e.message}\n`); process.exitCode = 0; }
+    if (mode === 'start' || mode === 'prompt' || mode === 'compact') { process.stdout.write(`house: ${mode} error: ${e.message}\n`); process.exitCode = 0; }
     else { console.error(`house: ${mode} crashed: ${e.stack}`); process.exitCode = 1; }
   }
 }
