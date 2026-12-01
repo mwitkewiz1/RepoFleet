@@ -64,9 +64,13 @@ Each refusal says how to fix it. Only your own explicit words skip it, for one p
 `--no-verify`, force pushes and `reset --hard`.
 
 **What the guard is for, and what it isn't.** It catches drift and honest mistakes: a session that forgets a rule, drops
-a protected line or narrows the Checks. It doesn't stop a session set on getting past it. A session runs as you, with
-your shell and your GitHub login, so it can edit the guard's own files or the tests it runs. That's my choice for now,
-not an oversight. Signing an agent in to my account is my consent to the work it does in my name. The safeguard I
+a protected line or narrows the Checks. It doesn't stop a session set on getting past it. A session you sign in with
+your own GitHub login, in auto mode, runs as you, so it can edit the guard's own files or the tests it runs. Nobody has
+to work that way. If you're there to approve each step, or your repo is small, you don't need it, and a small repo runs
+fine on one `.md` file of notes until it outgrows it; that is where this kit started. I sign sessions in and run them in
+auto mode, through resumed sessions and night runs, because it's the fastest way to move a large system, and the
+bigger it gets the faster it can fall. That's why the checks are here. Leaving that gap open is my choice for now, not
+an oversight. Signing an agent in to my account is my consent to the work it does in my name. The safeguard I
 wanted is that I read the words and type my yes, instead of clicking OK on a prompt I skimmed. A sign-off key or a
 separate approval account would close the gap, but I'd find a way to make it tedious and click through it, which is
 the habit this is meant to break. If you want a hard stop, that's where to build it: an approval only you can give,
