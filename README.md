@@ -35,8 +35,9 @@ goes to `_archive/` with a pointer left behind. Private data never goes in a rep
 docs can't disagree about the same fact.
 
 **Rules are tagged by where they came from.** `[owner 2026-03-04]` means you said it, and your quoted words are on
-record. `[confirmed 2026-03-04]` means you said yes to it. `[check]` means a test enforces it. A session can't invent
-a ruling: the push-guard refuses a new owner-tagged line unless the owner's quoted words come with it.
+record. `[confirmed 2026-03-04]` means you said yes to it. `[check]` means a test enforces it. The push-guard refuses
+a new owner-tagged line that comes with no quoted words, so a session doesn't make up a ruling by accident. It can't
+tell your words from words a session typed, though, and it takes a `[confirmed]` tag as written.
 
 **Protected lines move word for word.** Tagged rules and decision rows can be moved to a better home or to the archive,
 but they can't be reworded away or dropped. The push-guard compares every protected line at the base against the push.
@@ -54,12 +55,22 @@ pushed, in a tree of its own, so it judges what is leaving and not what happens 
 - two script lines of the same kind in the card
 - a name from your private-names list in a public repo
 - a code file pushed past 600 lines, unless a card rule tagged as yours raises it
-- a Checks line made narrower, so a session can't weaken the tests to get a push through
-- a new owner-tagged line without the owner's words
+- a Checks line made narrower or swapped out (the test files it runs are judged as pushed, so an edited test runs
+  edited)
+- a new owner-tagged line with no quoted words, in the line or in a pushed commit's message
 - a signing key, certificate or env file
 
 Each refusal says how to fix it. Only your own explicit words skip it, for one push. The kit's settings deny
 `--no-verify`, force pushes and `reset --hard`.
+
+**What the guard is for, and what it isn't.** It catches drift and honest mistakes: a session that forgets a rule, drops
+a protected line or narrows the Checks. It doesn't stop a session set on getting past it. A session runs as you, with
+your shell and your GitHub login, so it can edit the guard's own files or the tests it runs. That's my choice for now,
+not an oversight. Signing an agent in to my account is my consent to the work it does in my name. The safeguard I
+wanted is that I read the words and type my yes, instead of clicking OK on a prompt I skimmed. A sign-off key or a
+separate approval account would close the gap, but I'd find a way to make it tedious and click through it, which is
+the habit this is meant to break. If you want a hard stop, that's where to build it: an approval only you can give,
+checked by GitHub rather than by your laptop.
 
 **Bring your own law checker.** The kit's laws are general. A repo with laws of its own runs its own checker through
 the card's `- Checks:` line at push and `- Commit-check:` at commit, and the push-guard never lets those lines get

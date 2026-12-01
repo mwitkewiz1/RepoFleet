@@ -15,8 +15,8 @@ On Windows, add this line to your repo's `.gitattributes` first, so git never gi
 ## The push-guard alone
 
 What you get: every push runs your tests against the commit being pushed, and refuses lost protected lines, stray prose
-files, oversized code files, weakened tests, untagged owner rulings, private names in a public repo and secrets. The
-README lists each law.
+files, oversized code files, a narrowed Checks line, owner rulings with no quoted words, private names in a public repo
+and secret files. The README lists each law, and what the guard is for and isn't.
 
 Copy:
 - `kit/.claude/house.mjs`, `kit/.claude/laws.mjs`, `kit/.claude/parse.mjs`, `kit/.claude/names.mjs`

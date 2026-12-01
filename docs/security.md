@@ -2,7 +2,9 @@
 
 RepoFleet's kit is made of guards: a pre-commit check, a pre-push guard and session hooks that refuse work which breaks
 a repo's rules. A way to get past one of them without being refused counts as a security hole here, the same as a way
-to make the fleet tool run something or touch a repo it shouldn't.
+to make the fleet tool run something or touch a repo it shouldn't. The limits the README names under "What the guard
+is for, and what it isn't" are known and chosen, so they aren't holes: a session with your login editing the guard or
+the tests it runs.
 
 ## Reporting a hole
 
