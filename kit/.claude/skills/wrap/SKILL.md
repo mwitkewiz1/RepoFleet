@@ -36,6 +36,6 @@ Big growth is the doc-keeper's job (skill doc-keeper), not this one; never trim 
 
 8. **Reply in the temper** (house.md). Lead with what's done, sized to the job. Then only what
    needs the owner, each question with your default. No recap, no file list. Night mode: the last
-   reply is the ANSWER FIRST lines of wip/nightagent-N.md.
+   reply is the ANSWER FIRST lines of the night report (the card's `Night report:` path).
 
 If the prompt line said the context is too big, wrap now and tell the owner to start a fresh session.

@@ -113,7 +113,7 @@ export function scope(text) {
 export function card(text) {
   const c = { checks: null, push: null, named: null, public: false, oldBudget: false, globs: [], count: {} };
   for (const u of units(text ?? '')) {
-    const m = /^- (Checks|Commit-check|Push|Budget|Named|Public|Board|Stale-check|Doc-agree): (.*)$/.exec(u.text);
+    const m = /^- (Checks|Commit-check|Push|Budget|Named|Public|Board|Stale-check|Doc-agree|Night report): (.*)$/.exec(u.text);
     if (!m) continue;
     if (m[1] === 'Budget') { c.oldBudget = true; continue; }
     const v = m[2].replace(new RegExp(`(?:\\s*\\[(?:${escN(N.tag)}|confirmed|check|lesson|claude|proposed)\\b[^\\]]*\\])+\\s*$`), '').trim();
@@ -126,3 +126,5 @@ export function card(text) {
   }
   return c;
 }
+// Where a night run writes its report: the card's "- Night report: <path>" line, else the kit's wip/ path.
+export const nightReport = c => (c['night report'] ?? '').replace(/[`'"]/g, '').trim() || 'wip/nightagent-N.md';

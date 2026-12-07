@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { esc, names } from './names.mjs';
+import { clock, esc, isNight, names } from './names.mjs';
 
 const DIGEST = 3000; // the start digest's own output cap in house.mjs; never a rule
 const HOOK = '#!/bin/sh\nexec node .claude/house.mjs push "$@"\n';
@@ -173,6 +173,17 @@ export function prove() {
       const ok = new RegExp(`^${esc(N.city)} \\w{3} \\d\\d:\\d\\d\\.`).test(a) && a.includes(`Reply temper for ${N.owner}`) && a.includes('one-line plan') && a.includes('about 350K') &&
         !/\d+ words|at most \d/.test(a) && !b.includes('Reply temper');
       return ok || `got: ${a} || ${b}`;
+    });
+    record('night mode: the prompt line names the card\'s "- Night report:" path, else wip/nightagent-N.md', () => {
+      const at = night => { for (let h = 0; h < 24; h++) { const d = new Date(Date.UTC(2026, 10, 30, h, 30)); if (isNight(N, clock(N, d).hour) === night) return d.toISOString(); } };
+      const card = path.join(repo, 'CLAUDE.md'), was = fs.readFileSync(card, 'utf8');
+      const say = (when, input) => run('node', [path.join(repo, '.claude', 'house.mjs'), 'prompt'], repo, { env: { ...env, HOUSE_NOW: at(when) }, input }).out;
+      const go = JSON.stringify({ prompt: 'go', cwd: repo }), plain = say(true, go);
+      let carded;
+      try { fs.writeFileSync(card, was.replace(/^## Rules\r?\n/m, '## Rules\n- Night report: `Sandbox/nightagentN.md`\n')); carded = say(true, go); } finally { fs.writeFileSync(card, was); }
+      const day = say(false, '{}');
+      return (plain.includes('its report is wip/nightagent-N.md.') && carded.includes('its report is Sandbox/nightagentN.md.') && !day.includes('applies: run the night skill')) ||
+        `plain: ${plain} || carded: ${carded} || day: ${day}`;
     });
     record('no names.json: the digest and prompt line read the machine\'s own zone (TZ set to one this machine isn\'t in)', () => {
       const z = ['Pacific/Auckland', 'Atlantic/Reykjavik'].find(x => x !== Intl.DateTimeFormat().resolvedOptions().timeZone), city = z.split('/').pop();

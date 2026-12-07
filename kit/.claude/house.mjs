@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exemptions, laws, lost, overLimit, ownerWords, privateHits, privateNames, secrets } from './laws.mjs';
 import { clock, isNight, nameLine, names } from './names.mjs';
-import { BOARD, card, clip, commitTree, git, items, lf, norm, own, ownBoard, plural, run, sections, show, workTree } from './parse.mjs';
+import { BOARD, card, clip, commitTree, git, items, lf, nightReport, norm, own, ownBoard, plural, run, sections, show, workTree } from './parse.mjs';
 
 const KIT = 'house v2';
 const N = names(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')), PG = N.pieces.pushGuard;
@@ -171,13 +171,17 @@ function digest(root, notes, keeper = 0) {
 // ---------- prompt: UserPromptSubmit line ----------
 async function prompt() {
   try {
-    const inp = await hookInput(), c = clock(N);
+    const inp = await hookInput(), c = clock(N, process.env.HOUSE_NOW ? new Date(process.env.HOUSE_NOW) : undefined); // HOUSE_NOW: prove's clock
     let s = `${N.city} ${c.day} ${c.hm}.`;
     if (!/^\s*(more|why|explain|recap)\b/i.test(String(inp.prompt ?? ''))) {
       s += ` Reply temper for ${N.owner}: answer first, sized to what was asked; leave out what ${N.owner} doesn't need to act on.` +
         ' On a long job: a one-line plan before starting and a one-line note at each break; read any message that comes mid-run.';
     }
-    if (isNight(N, c.hour)) s += ` ${N.cap(N.pieces.night)} applies: run the night skill.`;
+    if (isNight(N, c.hour)) {
+      const root = git(typeof inp.cwd === 'string' && inp.cwd ? inp.cwd : process.cwd(), 'rev-parse', '--show-toplevel');
+      const cardText = root ? (() => { try { return fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'); } catch { return ''; } })() : '';
+      s += ` ${N.cap(N.pieces.night)} applies: run the night skill; its report is ${nightReport(card(lf(cardText)))}.`;
+    }
     const used = meter(inp.transcript_path);
     if (used > METER) s += ` Context is about ${Math.round(used / 1000)}K tokens: finish the current step, run wrap, and tell ${N.owner} to start a fresh session.`;
     process.stdout.write(s + '\n');
