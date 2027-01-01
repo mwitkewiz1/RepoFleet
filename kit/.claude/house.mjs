@@ -13,7 +13,7 @@ import { exemptions, laws, lost, overLimit, ownerWords, privateHits, privateName
 import { clock, isNight, nameLine, names } from './names.mjs';
 import { BOARD, card, clip, commitTree, git, items, lf, nightReport, norm, own, ownBoard, plural, run, sections, show, workTree } from './parse.mjs';
 
-const KIT = 'house v3';
+const KIT = 'house v4';
 const N = names(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')), PG = N.pieces.pushGuard;
 const bare = s => s.replace(/^the\s+/i, ''), DK = bare(N.pieces.docKeeper);
 const DIGEST = 3000, NEXT = 1500, METER = 300000; // the digest's own output caps and the context meter; never rules
@@ -286,6 +286,14 @@ function gate() {
       if (seen.has(f.key)) continue;
       seen.add(f.key); say(show(f)); block = true;
     }
+  }
+  // Git names the branch again when it sends, after this hook (over https), so a commit made while Checks ran would leave
+  // unjudged. Last, so only the moment between here and the send is left.
+  for (const [ref, sha] of refs) {
+    const at = git(root, 'rev-parse', '--verify', '-q', ref);
+    if (at === sha) continue;
+    say(`${PG}: ${ref} moved while this push was checked: ${sha.slice(0, 7)} was judged, it is ${at ? `at ${at.slice(0, 7)}` : 'gone'} now → push again, and commit nothing there until it lands`);
+    block = true;
   }
   if (block) { say(`${PG}: push refused. Fix the lines above, commit, push again.`); say(overrule('push')); }
   process.exitCode = block ? 1 : 0;

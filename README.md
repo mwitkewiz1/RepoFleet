@@ -50,6 +50,7 @@ at each break. People driving AI get frustrated, and a reply that buries the ans
 pushed, in a tree of its own, so it judges what is leaving and not what happens to be in the folder. It refuses:
 
 - a protected line that vanished
+- a commit made on the branch while the push was being checked, which no check has seen
 - a prose file outside the card's named set, so stray notes don't pile up
 - an area note without `paths:` frontmatter, which would load in every session
 - two script lines of the same kind in the card

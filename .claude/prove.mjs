@@ -527,6 +527,17 @@ export function prove() {
     const pushTo = (ref, from = 'HEAD') => { const before = tip(), r = sh(`git push -q origin ${from}:refs/heads/${ref}`); return { ...r, text: r.out + r.err, mainMoved: tip() !== before }; };
     const oneTree = () => g('worktree', 'list').out.trim().split('\n').length === 1;
     const noWay = `node -e "process.exit(0)"`;
+    record('a commit made while Checks run refuses the push: nothing leaves that was not judged', () => {
+      const late = `git -C "${repo.replace(/\\/g, '/')}" -c core.hooksPath=no-hooks commit -q --allow-empty -m late`;
+      setChecks(`${baseChecks} && ${late}`); commit('x');
+      const was = g('rev-parse', '--short=7', 'HEAD').out.trim(), bad = [];
+      for (const from of ['main', 'HEAD']) {
+        const r = pushTo(`moved-${from}`, from), there = run('git', ['--git-dir', remote, 'rev-parse', '--verify', '-q', `moved-${from}`], tmp, { env }).ok;
+        if (r.ok || there || !r.text.includes('moved while this push was checked') || !r.text.includes('push refused')) bad.push(`${from}: exit ${r.code}, on the remote ${there}: ${r.text}`);
+        if (from === 'main' && !r.text.includes(was)) bad.push(`does not name ${was}: ${r.text}`);
+      }
+      return (!bad.length && oneTree()) || bad.join(' | ');
+    });
     record('Checks: a failure committed, then gone from the working tree, refuses; the pushed tree leaves nothing behind', () => {
       W('FAIL', 'a failing test\n'); commit('x'); fs.rmSync(path.join(repo, 'FAIL'));
       const before = tip(), r = sh('git push -q'), t = r.out + r.err;
