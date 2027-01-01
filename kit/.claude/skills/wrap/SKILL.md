@@ -15,7 +15,8 @@ Big growth is the doc-keeper's job (skill doc-keeper), not this one; never trim 
    Protected lines move; they never vanish.
 
 3. **Rewrite your own `## Next` block** in `wip.md`: bold title, where it stopped and the next
-   step. Leave other jobs' blocks alone. Job finished: delete your block.
+   step. Keep the bold title short enough to say aloud: "go <title>" starts that block.
+   Leave other jobs' blocks alone. Job finished: delete your block.
 
 4. **Delete done items.** Finished Open items go (git keeps them). A Needs item the owner
    answered leaves once the answer is filed as a rule or row. A live-check item leaves only on

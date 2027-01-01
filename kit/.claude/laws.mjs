@@ -12,7 +12,7 @@
 //       touched that file. Why: an agent's own self test once planted a tagged line the owner never said, and nothing noticed.
 //   B11 no secrets          a pushed file shaped like a signing key, certificate, provisioning profile or env file is
 //       refused; an encrypted copy (*.enc), a public key and an example env file are not. A .gitignore block made into a
-//       law, after a real signing-key exposure.
+//       law.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

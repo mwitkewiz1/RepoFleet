@@ -46,6 +46,6 @@ A card line `Skip: <folder/> <file>` keeps data folders and the owner's own file
    the attribution line the session gives you. If nothing needed moving, still mark the review:
    `git commit --allow-empty` with the subject `doc-keeper: reviewed growth, nothing to move` and a
    `Why:` line, so growth counts from here. Push as the card's `Push:` line says; night mode
-   follows house.md and never pushes main.
+   follows the night skill and never pushes main.
 
 8. **Reply in the temper** (house.md): what moved where, and anything that needs the owner.

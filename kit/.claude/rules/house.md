@@ -1,6 +1,6 @@
 # House rules
 
-The same in all of the owner's repos. Repo rules are in the card, CLAUDE.md. Names, tag and clock: .claude/names.json.
+The same in every kit repo. Repo rules are in the card, CLAUDE.md. Names, tag and clock: .claude/names.json.
 
 ## Where each note goes
 | Kind | Home | Exit |

@@ -13,7 +13,7 @@ import { exemptions, laws, lost, overLimit, ownerWords, privateHits, privateName
 import { clock, isNight, nameLine, names } from './names.mjs';
 import { BOARD, card, clip, commitTree, git, items, lf, nightReport, norm, own, ownBoard, plural, run, sections, show, workTree } from './parse.mjs';
 
-const KIT = 'house v2';
+const KIT = 'house v3';
 const N = names(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')), PG = N.pieces.pushGuard;
 const bare = s => s.replace(/^the\s+/i, ''), DK = bare(N.pieces.docKeeper);
 const DIGEST = 3000, NEXT = 1500, METER = 300000; // the digest's own output caps and the context meter; never rules
